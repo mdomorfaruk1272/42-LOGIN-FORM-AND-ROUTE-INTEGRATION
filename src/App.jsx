@@ -13,30 +13,28 @@ function App() {
     email: '',
     photo: '',
   });
-  
+
   const provider = new firebase.auth.GoogleAuthProvider();
   const handleSignIn = () => {
     firebase.auth().signInWithPopup(provider)
-    .then(res => {
-      const {displayName, photoURL, email} = res.user;
-      const signedInUser = {
-        isSignedIn: true,
-        name: displayName,
-        email: email,
-        photo: photoURL,
-      }
-      setUser(signedInUser)
-      // console.log(displayName," \n", photoURL, "\n", email);
-    })
-    .catch(err => {
-      console.log(err);
-      console.log(err.message);
-    })
+      .then(res => {
+        const { displayName, photoURL, email } = res.user;
+        const signedInUser = {
+          isSignedIn: true,
+          name: displayName,
+          email: email,
+          photo: photoURL,
+        }
+        setUser(signedInUser)
+      })
+      .catch(err => {
+        console.log(err);
+        console.log(err.message);
+      })
   }
 
-  console.log(firebase.auth());
   const handleSignOut = () => {
-    firebase.auth().signOut().then(()=> {
+    firebase.auth().signOut().then(() => {
       const signedOutUser = {
         isSignedIn: false,
         name: '',
@@ -45,12 +43,19 @@ function App() {
       }
       setUser(signedOutUser);
     })
-    .then(err => {
-      console.log(err);
-    });
+      .then(err => {
+        console.log(err);
+      });
   }
 
-  console.log(user);
+  const handleBlur = event => {
+    console.log(event.target.name, event.target.value);
+  }
+
+  const handleSubmit = (e) => {
+    console.log(e);
+    e.preventDefault();
+  }
   return (
     <div>
       {
@@ -58,11 +63,19 @@ function App() {
       }
       {
         user.isSignedIn && <div>
-            <p>Welcome, {user.name}</p>
-            <p>Your email: {user.email}</p>
-            <img src={user.photo} alt=''/>
+          <p>Welcome, {user.name}</p>
+          <p>Your email: {user.email}</p>
+          <img src={user.photo} alt='' />
         </div>
       }
+      <h1>Our Own Authentication</h1>
+      <form onSubmit={handleSubmit}>
+        <input type='text' name='email' onBlur={handleBlur} placeholder='Your Email Address' required />
+        <br />
+        <input type='password' name='password' onBlur={handleBlur} placeholder='Your Password' required />
+        <br />
+        <input type='submit' value='Submit' />
+      </form>
     </div>
   )
 }

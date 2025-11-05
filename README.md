@@ -1,28 +1,5 @@
-# 41-8 Not google user login, signout user
+# 42-2 Create simple login form email and password
 
-## It's only use if we use namespace not module api
+## onSubmit={} event of form element is used to validate form before submitting.
 
-## signOut() method of firebase.auth() is used to signout a user. This method hans no parameter. this method also return a promise. In .then() callback function hans no arguments.
-
-
-### function App(){
-###   const [user, setUser] = useState({
-###        isSignedIn: false,
-###        name: '',
-###        email: '',
-###        photo: ''
-###    })
-###    const handleSignoutOut = () => {
-###        firebase.auth().signOut().then(() => {
-###            // change the user state
-###        }).catch(err => {
-###            console.log(err);
-###        });
-###    }
-###    return(
-###        <div>
-###            {
-###                user.isSignedIn ? <button onClick={handleSignedOut}> Sign Out</button>: <button onClick={handleSignIn}>Sign In</button>
-###            }
-###    )
-###}
+### => <form onSubmit={myFunction}></form>
