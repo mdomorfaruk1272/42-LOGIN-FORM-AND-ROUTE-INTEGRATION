@@ -11,6 +11,7 @@ function App() {
     isSignedIn: false,
     name: '',
     email: '',
+    password: '',
     photo: '',
   });
 
@@ -49,19 +50,24 @@ function App() {
   }
 
   const handleBlur = event => {
+    let isFormValid = true;
     if(event.target.name === 'email'){
-       const isEmailValid = /\S+@\S+\.\S+/.test(event.target.value)
-       console.log('email: ',isEmailValid);
+        isFormValid = /\S+@\S+\.\S+/.test(event.target.value)
     }
     if(event.target.name === 'password'){
       const isPasswordValid = event.target.value.length > 6;
       const passwordHasNumber = /\d{1}/.test(event.target.value);
-      console.log('password: ',isPasswordValid && passwordHasNumber);
+      isFormValid = isPasswordValid && passwordHasNumber;
+    }
+    if(isFormValid){
+      // [...cart, newCart]
+      const newUserInfo = {...user};
+      newUserInfo[event.target.name] = event.target.value;
+      setUser(newUserInfo);
     }
   }
 
   const handleSubmit = (e) => {
-    console.log(e);
     e.preventDefault();
   }
   return (
@@ -77,7 +83,12 @@ function App() {
         </div>
       }
       <h1>Our Own Authentication</h1>
+      <p>Name: {user.name}</p>
+      <p>Email: {user.email}</p>
+      <p>Password: {user.password}</p>
       <form onSubmit={handleSubmit}>
+        <input type='text' name='name' onBlur={handleBlur} placeholder='Your Name' required />
+        <br />
         <input type='text' name='email' onBlur={handleBlur} placeholder='Your Email Address' required />
         <br />
         <input type='password' name='password' onBlur={handleBlur} placeholder='Your Password' required />
