@@ -13,6 +13,7 @@ function App() {
     email: '',
     password: '',
     photo: '',
+    error: '',
   });
 
   const provider = new firebase.auth.GoogleAuthProvider();
@@ -25,6 +26,7 @@ function App() {
           name: displayName,
           email: email,
           photo: photoURL,
+          success: false,
         }
         setUser(signedInUser)
       })
@@ -50,17 +52,16 @@ function App() {
   }
 
   const handleBlur = event => {
-    let isFormValid = true;
+    let isFieldValid = true;
     if(event.target.name === 'email'){
-        isFormValid = /\S+@\S+\.\S+/.test(event.target.value)
+        isFieldValid = /\S+@\S+\.\S+/.test(event.target.value)
     }
     if(event.target.name === 'password'){
       const isPasswordValid = event.target.value.length > 6;
       const passwordHasNumber = /\d{1}/.test(event.target.value);
-      isFormValid = isPasswordValid && passwordHasNumber;
+      isFieldValid = isPasswordValid && passwordHasNumber;
     }
-    if(isFormValid){
-      // [...cart, newCart]
+    if(isFieldValid){
       const newUserInfo = {...user};
       newUserInfo[event.target.name] = event.target.value;
       setUser(newUserInfo);
@@ -68,8 +69,26 @@ function App() {
   }
 
   const handleSubmit = (e) => {
+    if(user.email && user.password){
+      firebase.auth().createUserWithEmailAndPassword(user.email, user.password)
+      .then(result => {
+        const newUserInfo = {...user};
+        newUserInfo.error = '';
+        newUserInfo.success = true;
+        setUser(newUserInfo);
+      })
+      .catch(error => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        const newUserInfo = {...user};
+        newUserInfo.error = errorMessage;
+        newUserInfo.success = false;
+        setUser(newUserInfo);
+    })
+    }
     e.preventDefault();
   }
+  console.log('rendering');
   return (
     <div>
       {
@@ -82,12 +101,8 @@ function App() {
           <img src={user.photo} alt='' />
         </div>
       }
-      <h1>Our Own Authentication</h1>
-      <p>Name: {user.name}</p>
-      <p>Email: {user.email}</p>
-      <p>Password: {user.password}</p>
       <form onSubmit={handleSubmit}>
-        <input type='text' name='name' onBlur={handleBlur} placeholder='Your Name' required />
+        <input type='text' name='name' onBlur={handleBlur} placeholder='Your Name' />
         <br />
         <input type='text' name='email' onBlur={handleBlur} placeholder='Your Email Address' required />
         <br />
@@ -95,6 +110,10 @@ function App() {
         <br />
         <input type='submit' value='Submit' />
       </form>
+      <p style={{color: 'red'}}>{user.error}</p>
+      {
+        user.success && <p style={{color: 'green'}}>User Created Successfully!</p>
+      }
     </div>
   )
 }
