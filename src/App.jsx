@@ -77,7 +77,9 @@ function App() {
           const newUserInfo = { ...user };
           newUserInfo.error = '';
           newUserInfo.success = true;
+          newUserInfo.isSignedIn = true;
           setUser(newUserInfo);
+          updateUserName(user.name);
         })
         .catch(error => {
           const errorCode = error.code;
@@ -89,24 +91,38 @@ function App() {
         })
     }
 
-    if(!newUser && user.email && user.password){
+    if (!newUser && user.email && user.password) {
       firebase.auth().signInWithEmailAndPassword(user.email, user.password)
-      .then(res => {
-        const newUserInfo = {...user};
-        newUserInfo.error = '';
-        newUserInfo.success = true;
-        setUser(newUserInfo);
-      })
-      .catch(error => {
-        const newUserInfo = {...user};
-        newUserInfo.success = false;
-        newUserInfo.error = error.message;
-        setUser(newUserInfo);
-      })
+        .then(res => {
+          const newUserInfo = { ...user };
+          newUserInfo.error = '';
+          newUserInfo.success = true;
+          newUserInfo.isSignedIn = true;
+          setUser(newUserInfo);
+          console.log('sign in user info: ', res.user);
+        })
+        .catch(error => {
+          const newUserInfo = { ...user };
+          newUserInfo.success = false;
+          newUserInfo.error = error.message;
+          setUser(newUserInfo);
+        })
     }
     e.preventDefault();
   }
-console.log(user);
+
+  const updateUserName = (name) => {
+    console.log(name);
+    const user = firebase.auth().currentUser;
+    user.updateProfile({
+      displayName: name,
+    }).then(() => {
+      console.log('user name updated successfully');
+    }).catch(error => {
+      console.log(error.message);
+    })
+  }
+
   return (
     <div>
       {
@@ -129,11 +145,11 @@ console.log(user);
         <br />
         <input type='password' name='password' onBlur={handleBlur} placeholder='Your Password' required />
         <br />
-        <input type='submit' value='Submit' />
+        <input type='submit' value={newUser ? 'Sign Up': 'Sign In'} />
       </form>
       <p style={{ color: 'red' }}>{user.error}</p>
       {
-        user.success && <p style={{ color: 'green' }}>User {newUser ? 'Created': 'Sign In'} Successfully!</p>
+        user.success && <p style={{ color: 'green' }}>User {newUser ? 'Created' : 'Sign In'} Successfully!</p>
       }
     </div>
   )

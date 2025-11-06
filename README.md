@@ -1,5 +1,8 @@
-# 42-6 toggle sign in and sign up form
+# 42-7 Update user name and other information to firebase
 
-## firebase -> auth() -> signInWithEmailAndPassword() method is used to sign in user. 1st param is email and 2nd param is password. this function also return a promise with user information.
+## firebase -> auth() -> currentUser object is used to get the current logged in user.
 
-### => firebase.auth().signInWithEmailAndPassword(email, password).then(res => console.log(res)).catch(error => console.log(error));
+### currentUser -> updateProfile() method is used to update the current user profile. this method has one param is an object that object has all the update information of user. this method return a promise without any information about user or anything.
+
+### ==> const user = firebase.auth().currentUser;
+### ==> user.updateProfile({displayName: name}).than(() => {// code will be run if the profile is update}).catch((error) => { // run it if any error held})
