@@ -7,6 +7,7 @@ import { useState } from 'react';
 firebase.initializeApp(firebaseConfig);
 
 function App() {
+  const [newUser, setNewUser] = useState(false);
   const [user, setUser] = useState({
     isSignedIn: false,
     name: '',
@@ -14,6 +15,7 @@ function App() {
     password: '',
     photo: '',
     error: '',
+    success: false,
   });
 
   const provider = new firebase.auth.GoogleAuthProvider();
@@ -53,42 +55,58 @@ function App() {
 
   const handleBlur = event => {
     let isFieldValid = true;
-    if(event.target.name === 'email'){
-        isFieldValid = /\S+@\S+\.\S+/.test(event.target.value)
+    if (event.target.name === 'email') {
+      isFieldValid = /\S+@\S+\.\S+/.test(event.target.value)
     }
-    if(event.target.name === 'password'){
+    if (event.target.name === 'password') {
       const isPasswordValid = event.target.value.length > 6;
       const passwordHasNumber = /\d{1}/.test(event.target.value);
       isFieldValid = isPasswordValid && passwordHasNumber;
     }
-    if(isFieldValid){
-      const newUserInfo = {...user};
+    if (isFieldValid) {
+      const newUserInfo = { ...user };
       newUserInfo[event.target.name] = event.target.value;
       setUser(newUserInfo);
     }
   }
 
   const handleSubmit = (e) => {
-    if(user.email && user.password){
+    if (newUser && user.email && user.password) {
       firebase.auth().createUserWithEmailAndPassword(user.email, user.password)
-      .then(result => {
+        .then(result => {
+          const newUserInfo = { ...user };
+          newUserInfo.error = '';
+          newUserInfo.success = true;
+          setUser(newUserInfo);
+        })
+        .catch(error => {
+          const errorCode = error.code;
+          const errorMessage = error.message;
+          const newUserInfo = { ...user };
+          newUserInfo.error = errorMessage;
+          newUserInfo.success = false;
+          setUser(newUserInfo);
+        })
+    }
+
+    if(!newUser && user.email && user.password){
+      firebase.auth().signInWithEmailAndPassword(user.email, user.password)
+      .then(res => {
         const newUserInfo = {...user};
         newUserInfo.error = '';
         newUserInfo.success = true;
         setUser(newUserInfo);
       })
       .catch(error => {
-        const errorCode = error.code;
-        const errorMessage = error.message;
         const newUserInfo = {...user};
-        newUserInfo.error = errorMessage;
         newUserInfo.success = false;
+        newUserInfo.error = error.message;
         setUser(newUserInfo);
-    })
+      })
     }
     e.preventDefault();
   }
-  console.log('rendering');
+console.log(user);
   return (
     <div>
       {
@@ -101,8 +119,11 @@ function App() {
           <img src={user.photo} alt='' />
         </div>
       }
+      <h1>Our Own Authentication</h1>
+      <input type="checkbox" onChange={() => setNewUser(!newUser)} name="newUser" id="newUser" />
+      <label htmlFor="newUser">New User Sign Up</label>
       <form onSubmit={handleSubmit}>
-        <input type='text' name='name' onBlur={handleBlur} placeholder='Your Name' />
+        {newUser && <input type='text' name='name' onBlur={handleBlur} placeholder='Your Name' />}
         <br />
         <input type='text' name='email' onBlur={handleBlur} placeholder='Your Email Address' required />
         <br />
@@ -110,9 +131,9 @@ function App() {
         <br />
         <input type='submit' value='Submit' />
       </form>
-      <p style={{color: 'red'}}>{user.error}</p>
+      <p style={{ color: 'red' }}>{user.error}</p>
       {
-        user.success && <p style={{color: 'green'}}>User Created Successfully!</p>
+        user.success && <p style={{ color: 'green' }}>User {newUser ? 'Created': 'Sign In'} Successfully!</p>
       }
     </div>
   )

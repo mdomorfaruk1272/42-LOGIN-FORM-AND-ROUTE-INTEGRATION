@@ -1,5 +1,5 @@
-# 42-5 create new user and handle error message
+# 42-6 toggle sign in and sign up form
 
-## firebase -> auth() -> createUserWithEmailAndPassword() method is used to create new user with email and password. 1st param is email and second param is password. And this method return an promise.
+## firebase -> auth() -> signInWithEmailAndPassword() method is used to sign in user. 1st param is email and 2nd param is password. this function also return a promise with user information.
 
-### ==> firebase.auth().createUserWithEmailAndPassword(email, password).then(res => {console.log(res)}).catch(error => console.log(error));
+### => firebase.auth().signInWithEmailAndPassword(email, password).then(res => console.log(res)).catch(error => console.log(error));
